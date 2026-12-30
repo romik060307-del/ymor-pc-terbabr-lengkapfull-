@@ -27,8 +27,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $workspace = $env:GITHUB_WORKSPACE
-          $part1 = Join-Path $workspace 'YMOR-PC-Source-Part-01.zip'
-          $part2 = Join-Path $workspace 'YMOR-PC-Source-Part-02.zip'
+          $part1 = Join-Path $workspace 'YMOR-PC-Source-Part-01 (2).zip'
+          $part2 = Join-Path $workspace 'YMOR-PC-Source-Part-02 (2).zip'
 
           foreach ($archive in @($part1, $part2)) {
             if (-not (Test-Path -LiteralPath $archive)) {
