@@ -1,0 +1,41 @@
+name: Build YMOR for Windows PC
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ymor-windows-pc-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows-x64:
+    name: Build YMOR Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Locate and extract YMOR source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $workspace = $env:GITHUB_WORKSPACE
+          $projectDir = $workspace
+
+          if (-not (Test-Path (Join-Path $workspace 'gradlew.bat'))) {
+            $extractRoot = Join-Path $env:RUNNER_TEMP 'ymor-source'
+            Remove-Item -LiteralPath $extractRoot -Recurse -Force -ErrorAction SilentlyContinue
+            New-Item -ItemType Directory -Force -Path $extractRoot | Out-Null
+
+            $part1 = Get-ChildItem -Path $workspace -File -Filter 'YMOR-PC-Source-Part-01*.zip' | Select-Object -First 1
+            $part2 = Get-ChildItem -Path $workspace -File -Filter 'YMOR-PC-Source-Part-02*.zip' | Select-Object -First 1
+            if ($null -ne $part1 -and $null -ne $part2) {
