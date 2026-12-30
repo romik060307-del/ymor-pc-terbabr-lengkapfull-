@@ -31,11 +31,11 @@ jobs:
           $workspace = $env:GITHUB_WORKSPACE
           $projectDir = $workspace
 
-          if (-not (Test-Path (Join-Path $workspace 'gradlew.bat'))) {
+          if (-not (Test-Path -LiteralPath (Join-Path $workspace 'gradlew.bat'))) {
             $extractRoot = Join-Path $env:RUNNER_TEMP 'ymor-source'
-            Remove-Item -LiteralPath $extractRoot -Recurse -Force -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $extractRoot) {
+              Remove-Item -LiteralPath $extractRoot -Recurse -Force
+            }
             New-Item -ItemType Directory -Force -Path $extractRoot | Out-Null
 
-            $part1 = Get-ChildItem -Path $workspace -File -Filter 'YMOR-PC-Source-Part-01*.zip' | Select-Object -First 1
-            $part2 = Get-ChildItem -Path $workspace -File -Filter 'YMOR-PC-Source-Part-02*.zip' | Select-Object -First 1
-            if ($null -ne $part1 -and $null -ne $part2) {
+            $part1 = Get-ChildItem -LiteralPath $workspace -File -Filter 'YMOR-PC-Source-Part-01*.zip' | Select-Object -First 1
