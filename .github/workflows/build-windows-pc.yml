@@ -1,22 +1,20 @@
 name: Build YMOR for Windows PC
 
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: ymor-windows-release-${{ github.ref }}
+  group: ymor-windows-pc-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build-windows-x64:
-    name: BUILD REAL YMOR WINDOWS x64
+    name: Build YMOR Windows x64
     runs-on: windows-latest
     timeout-minutes: 180
 
@@ -26,15 +24,18 @@ jobs:
         with:
           submodules: false
 
-      - name: Identify and extract YMOR source
+      - name: Locate and extract YMOR source ZIP parts
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $workspace = $env:GITHUB_WORKSPACE
           $projectDir = $workspace
 
-          # Repo layout expected: both source ZIPs are uploaded to repository root.
-          $part1Matches = @(Get-ChildItem -LiteralPath $workspace -File -Filter 'YMOR-PC-Source-Part-01*.zip' -ErrorAction SilentlyContinue)
-          $part2Matches = @(Get-ChildItem -LiteralPath $workspace -File -Filter 'YMOR-PC-Source-Part-02*.zip' -ErrorAction SilentlyContinue)
-          if ($part1Matches.Count -ne 1) { throw "Harus ada tepat satu ZIP Part-01 di root repository. Ditemukan $($part1Matches.Count). Periksa nama file dan hapus duplikat." }
-          if ($part2Matches.Count -ne 1) { throw "Harus ada tepat satu ZIP Part-02 di root repository. Ditemukan $($part2Matches.Count). Periksa nama file dan hapus duplikat." }
+          if (-not (Test-Path -LiteralPath (Join-Path $workspace 'gradlew.bat'))) {
+            # These are the exact filenames currently stored in the repository root.
+            $part1Matches = @(Get-ChildItem -LiteralPath $workspace -File -Filter 'ymor-part-01*.zip' -ErrorAction SilentlyContinue)
+            $part2Matches = @(Get-ChildItem -LiteralPath $workspace -File -Filter 'ymor-part-02*.zip' -ErrorAction SilentlyContinue)
+
+            if ($part1Matches.Count -ne 1) {
+              throw "Expected exactly one root ZIP named ymor-part-01*.zip; found $($part1Matches.Count). Check the repository root and remove duplicate Part-01 ZIPs."
+            }
