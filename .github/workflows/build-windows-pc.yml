@@ -1,1 +1,41 @@
+name: Build YMOR for Windows PC
 
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ymor-windows-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows-x64:
+    name: BUILD REAL YMOR WINDOWS x64
+    runs-on: windows-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Identify and extract YMOR source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $workspace = $env:GITHUB_WORKSPACE
+          $projectDir = $workspace
+
+          if (-not (Test-Path (Join-Path $workspace 'gradlew.bat'))) {
+            $part1Matches = @(Get-ChildItem -LiteralPath $workspace -File -Filter 'YMOR-PC-Source-Part-01*.zip')
+            $part2Matches = @(Get-ChildItem -LiteralPath $workspace -File -Filter 'YMOR-PC-Source-Part-02*.zip')
+            if ($part1Matches.Count -ne 1) {
+              throw "Harus ada tepat satu ZIP Part-01. Ditemukan $($part1Matches.Count). Hapus ZIP duplikat dari root repository."
+            }
