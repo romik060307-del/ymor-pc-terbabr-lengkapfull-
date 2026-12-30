@@ -1,0 +1,34 @@
+name: Build YMOR for Windows PC
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ymor-windows-pc-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows-x64:
+    name: Build YMOR Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Extract the two uploaded YMOR source ZIPs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $workspace = $env:GITHUB_WORKSPACE
+          $part1 = Join-Path $workspace 'YMOR-PC-Source-Part-01.zip'
+          $part2 = Join-Path $workspace 'YMOR-PC-Source-Part-02.zip'
+
+          foreach ($archive in @($part1, $part2)) {
+            if (-not (Test-Path -LiteralPath $archive)) {
