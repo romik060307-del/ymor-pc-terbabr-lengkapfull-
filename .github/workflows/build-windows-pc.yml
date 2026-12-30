@@ -33,9 +33,8 @@ jobs:
           $workspace = $env:GITHUB_WORKSPACE
           $projectDir = $workspace
 
-          if (-not (Test-Path (Join-Path $workspace 'gradlew.bat'))) {
-            $part1Matches = @(Get-ChildItem -LiteralPath $workspace -File -Filter 'YMOR-PC-Source-Part-01*.zip')
-            $part2Matches = @(Get-ChildItem -LiteralPath $workspace -File -Filter 'YMOR-PC-Source-Part-02*.zip')
-            if ($part1Matches.Count -ne 1) {
-              throw "Harus ada tepat satu ZIP Part-01. Ditemukan $($part1Matches.Count). Hapus ZIP duplikat dari root repository."
-            }
+          # Repo layout expected: both source ZIPs are uploaded to repository root.
+          $part1Matches = @(Get-ChildItem -LiteralPath $workspace -File -Filter 'YMOR-PC-Source-Part-01*.zip' -ErrorAction SilentlyContinue)
+          $part2Matches = @(Get-ChildItem -LiteralPath $workspace -File -Filter 'YMOR-PC-Source-Part-02*.zip' -ErrorAction SilentlyContinue)
+          if ($part1Matches.Count -ne 1) { throw "Harus ada tepat satu ZIP Part-01 di root repository. Ditemukan $($part1Matches.Count). Periksa nama file dan hapus duplikat." }
+          if ($part2Matches.Count -ne 1) { throw "Harus ada tepat satu ZIP Part-02 di root repository. Ditemukan $($part2Matches.Count). Periksa nama file dan hapus duplikat." }
