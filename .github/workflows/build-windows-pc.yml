@@ -107,6 +107,24 @@ jobs:
           }
           Write-Host 'PROGUARD_FIX=PASS'
 
+      - name: Fix Kotlin compile error (Main.kt)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $mainFile = Join-Path $env:PROJECT_DIR 'desktopApp/src/jvmMain/kotlin/com/metrolist/desktop/Main.kt'
+          $importLine = '(?m)^import androidx\.compose\.foundation\.layout\.fillMaxWidth\r?$'
+          $code = Get-Content -LiteralPath $mainFile -Raw
+
+          # Main.kt memakai Modifier.fillMaxWidth() tetapi lupa meng-import-nya.
+          if ($code -notmatch $importLine) {
+            $code = $code -creplace '(?m)^import androidx\.compose\.foundation\.layout\.fillMaxSize(?=\r?$)', "import androidx.compose.foundation.layout.fillMaxSize`nimport androidx.compose.foundation.layout.fillMaxWidth"
+            Set-Content -LiteralPath $mainFile -Value $code -NoNewline
+          }
+          if ((Get-Content -LiteralPath $mainFile -Raw) -notmatch $importLine) {
+            throw 'Gagal menambahkan import fillMaxWidth ke Main.kt.'
+          }
+          Write-Host 'KOTLIN_FIX=PASS'
+
       - name: Restore required source submodules
         shell: pwsh
         run: |
